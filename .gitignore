@@ -1,0 +1,26 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub/
+build/
+coverage/
+*.lock
+
+# Firebase / Node
+functions/node_modules/
+functions/lib/
+functions/.firebase/
+.firebase/
+firestore-debug.log
+ui-debug.log
+
+# IDE / OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+
+# Local env
+.env
+.env.*
+apps/**/lib/src/config/firebase_options.dart

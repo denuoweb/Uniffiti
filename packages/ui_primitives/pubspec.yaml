@@ -1,0 +1,14 @@
+name: uniffiti_ui_primitives
+description: Shared Flutter UI primitives for Uniffiti.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+flutter:
+  uses-material-design: true
+
+dependencies:
+  flutter:
+    sdk: flutter

@@ -1,0 +1,13 @@
+export const GPS_THRESHOLD_METERS = 3.0;
+export const GPS_STABLE_FIX_MIN_UPDATES = 2;
+export const GPS_TIMEOUT_SECONDS = 60;
+
+export const MARK_PROXIMITY_THRESHOLD_METERS = 5;
+export const MARK_EXPIRATION_DAYS = 365;
+export const REJECTED_IMAGE_RETENTION_HOURS = 24;
+
+export const MAX_AI_RETRIES = 3;
+export const AI_RETRY_BASE_DELAY_MS = 1000;
+export const MIN_TAG_CONFIDENCE = 0.6;
+
+export const DEFAULT_UNREADABLE_ARTIST_NAME = "UNREADABLE";

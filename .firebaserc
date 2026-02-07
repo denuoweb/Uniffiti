@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "uniffiti-dev",
+    "dev": "uniffiti-dev",
+    "prod": "uniffiti-prod"
+  }
+}

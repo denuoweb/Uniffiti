@@ -1,0 +1,26 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userProfileDoc() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid));
+    }
+
+    function sameTenant(universityId) {
+      return signedIn() && userProfileDoc().data.university_id == universityId;
+    }
+
+    function isPublicUniversity(universityId) {
+      return firestore.get(/databases/(default)/documents/universities/$(universityId)).data.map_visibility == 'public';
+    }
+
+    match /universities/{universityId}/submissions/{submissionId}/{fileName} {
+      allow read: if isPublicUniversity(universityId) || sameTenant(universityId);
+      allow write: if signedIn() && sameTenant(universityId);
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userProfileDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function sameTenant(universityId) {
+      return signedIn() &&
+        userProfileDoc().data.university_id == universityId;
+    }
+
+    function hasTenantRole(roles) {
+      return signedIn() &&
+        (userProfileDoc().data.role in roles);
+    }
+
+    function isPlatformAdmin() {
+      return signedIn() && request.auth.token.platform_admin == true;
+    }
+
+    function isPublicUniversity(universityId) {
+      return get(/databases/$(database)/documents/universities/$(universityId)).data.map_visibility == 'public';
+    }
+
+    match /universities/{universityId} {
+      allow read: if isPublicUniversity(universityId) || sameTenant(universityId) || isPlatformAdmin();
+      allow write: if false;
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isPlatformAdmin());
+      allow write: if false;
+    }
+
+    match /devices/{deviceId} {
+      allow read: if signedIn() && resource.data.user_id == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /artists/{artistId} {
+      allow read: if isPublicUniversity(resource.data.university_id) || sameTenant(resource.data.university_id);
+      allow write: if false;
+    }
+
+    match /marks/{markId} {
+      allow read: if isPublicUniversity(resource.data.university_id) || sameTenant(resource.data.university_id);
+      allow write: if false;
+    }
+
+    match /submissions/{submissionId} {
+      allow read: if signedIn() && (
+        resource.data.user_id == request.auth.uid ||
+        sameTenant(resource.data.university_id)
+      );
+      allow write: if false;
+    }
+
+    match /audit_logs/{auditId} {
+      allow read: if signedIn() && sameTenant(resource.data.university_id) && hasTenantRole(['maintenance', 'admin']);
+      allow write: if false;
+    }
+  }
+}
